@@ -1,0 +1,122 @@
+/**
+ * @file oneOut.h
+ * @author Rui Azevedo (neu-rah) (ruihfazevedo@gmail.com)
+ * @brief 
+*/
+
+#pragma once
+
+#include <hapi/hapi.h>
+using hapi::APIOf;
+using hapi::CRTP;
+
+#ifndef ARDUINO
+  #include <iostream>
+#endif
+
+namespace oneOutput {
+  template<typename T> struct XY {T x;T y;};
+
+  using Pos=XY<SizeT>;
+  using Area=XY<SizeT>;
+
+  template<typename Cfg=hapi::Nil>
+  struct OutAPI:Cfg {
+    using Config=Cfg;
+    static constexpr void clear() {}
+    static constexpr void nl() {}
+    template<typename T> static constexpr void put(const T&) {}
+    template<typename T> static constexpr void flush() {}
+    static constexpr void resume() {}
+    static constexpr Pos getPos() {return {0,0};}
+    static constexpr void setPos(const Pos&) {}
+    static constexpr Area free() {return {1,1};}
+    static constexpr Pos org() {return {0,0};}
+    template<typename Cor> static void setColors(Cor,Cor) {}
+  };
+
+  template<typename API,typename... OO> struct OutImpl;
+
+  template<typename API,typename O,typename... OO>
+  struct OutImpl<API,O,OO...>:APIOf<API,O,OO...>{
+    using Base=APIOf<API,O,OO...>;
+  };
+
+  template<typename API>
+  struct OutImpl<API>:APIOf<API>
+    {using Base=APIOf<API>;};
+
+  template<typename... OO>
+  struct OutDef:OutImpl<OutAPI<CRTP<OutDef<OO...>>>,OO...>{};
+
+  template<typename... OO,typename T>
+  OutDef<OO...>& operator<<(OutDef<OO...>& out,const T& o) {out.put(o);return out;}
+
+  template<typename... OO> 
+  OutDef<OO...>& operator<<(OutDef<OO...>& out,OutDef<OO...>&(f)(OutDef<OO...>&))
+    {f(out);return out;}
+
+  template<typename... OO>
+  OutDef<OO...>& endl (OutDef<OO...>& s) {s.nl();return s;}
+
+  template<typename... OO>
+  OutDef<OO...>& flush (OutDef<OO...>& s) {s.flush();return s;}
+
+  struct IOut {
+    virtual void setPos(Pos)=0;
+    virtual Pos getPos() const=0;
+    virtual void put(const int)=0;
+    virtual void put(const double)=0;
+    virtual void put(const char)=0;
+    virtual void put(const char*)=0;
+    virtual void put(const char*,SizeT)=0;
+    virtual void put(const char* const*)=0;
+    virtual void put(const char* const*& str)=0;
+  };
+
+  template<typename... OO>
+  struct IOutDef:IOut,OutImpl<OutAPI<CRTP<IOutDef<OO...>>>,OO...>{
+    using Base=OutImpl<OutAPI<CRTP<IOutDef<OO...>>>,OO...>;
+    virtual Pos getPos() override {return Base::getPos();}
+    virtual void setPos(const Pos& p) override {Base::setPos(p);}
+    virtual void put(const int n) override {Base::put(n);}
+    virtual void put(const double n) override {Base::put(n);}
+    virtual void put(const char c) override {Base::put(c);}
+    virtual void put(const char* str) override {Base::put(str);}
+    virtual void put(const char* str,SizeT n) override {Base::put(str,n);}
+    virtual void put(const char* const* str) override {Base::put(str);}
+    virtual void put(const char* const*& str) override {Base::put(str);}
+  };
+
+  template<typename Out, Out& out>
+  struct OutputDevice {
+    using IsOutputDevice=std::true_type;
+    static constexpr Out& device{out};
+  };
+
+  #ifdef ARDUINO
+    template<typename Out, Out& out>
+    struct PrintOut {
+      template<typename O>
+      struct Part:O,OutputDevice<Out,out> {
+        static constexpr void nl() {out.println();}
+        template<typename T> static constexpr void put(const T& o) 
+          {out.print(o);}
+      };
+    };
+    using SerialOut=Out<decltype(std::Serial),std::Serial>;
+  #else
+    template<typename Out, Out& out>
+    struct StreamOut {
+      template<typename O>
+      struct Part:O,OutputDevice<Out,out> {
+        static constexpr void nl() {std::endl(out);}
+        template<typename T> static constexpr void flush() {std::flush(out);}
+        template<typename T> static constexpr void put(const char& o) {out.put(o);}
+        template<typename T> static constexpr void put(const T& o) {out<<o;}
+      };
+    };
+    using ConsoleOut=StreamOut<decltype(std::cout),std::cout>;
+  #endif
+
+};//namespace oneOutput

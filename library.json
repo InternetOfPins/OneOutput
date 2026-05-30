@@ -1,0 +1,26 @@
+{
+  "name": "OneOutput",
+  "version": "0.0.2",
+  "description": "HAPI output components",
+  "keywords": "HAPI, components, output",
+  "repository":
+  {
+    "type": "git",
+    "url": "https://github.com/InternetOfPins/OneOutput.git"
+  },
+  "authors":
+  [
+    {
+      "name": "Rui Azevedo",
+      "email": "ruihfazevedo@gmail.com",
+      "url": "https://github.com/neu-rah",
+      "maintainer": true
+    }
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/InternetOfPins/OneOutput",
+  "dependencies": {
+  },
+  "frameworks": "*",
+  "platforms": "*"
+}
