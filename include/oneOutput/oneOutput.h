@@ -7,14 +7,15 @@
 #pragma once
 
 #include <hapi/hapi.h>
-using hapi::APIOf;
-using hapi::CRTP;
 
 #ifndef ARDUINO
   #include <iostream>
 #endif
 
 namespace oneOutput {
+  using hapi::APIOf;
+  using hapi::CRTP;
+
   template<typename T> struct XY {T x;T y;};
 
   using Pos=XY<SizeT>;
