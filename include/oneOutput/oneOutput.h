@@ -27,6 +27,7 @@ namespace oneOutput {
     static constexpr void clear() {}
     static constexpr void nl() {}
     template<typename T> static constexpr void put(const T&) {}
+    static constexpr void put(const char*, SizeT) {}
     template<typename T> static constexpr void flush() {}
     static constexpr void resume() {}
     static constexpr Pos getPos() {return {0,0};}
@@ -64,7 +65,7 @@ namespace oneOutput {
   OutDef<OO...>& flush (OutDef<OO...>& s) {s.flush();return s;}
 
   struct IOut {
-    virtual void setPos(Pos)=0;
+    virtual void setPos(const Pos&)=0;
     virtual Pos getPos() const=0;
     virtual void put(const int)=0;
     virtual void put(const double)=0;
@@ -78,7 +79,7 @@ namespace oneOutput {
   template<typename... OO>
   struct IOutDef:IOut,OutImpl<OutAPI<CRTP<IOutDef<OO...>>>,OO...>{
     using Base=OutImpl<OutAPI<CRTP<IOutDef<OO...>>>,OO...>;
-    virtual Pos getPos() override {return Base::getPos();}
+    virtual Pos getPos() const override {return Base::getPos();}
     virtual void setPos(const Pos& p) override {Base::setPos(p);}
     virtual void put(const int n) override {Base::put(n);}
     virtual void put(const double n) override {Base::put(n);}
@@ -115,6 +116,7 @@ namespace oneOutput {
         template<typename T> static constexpr void flush() {std::flush(out);}
         template<typename T> static constexpr void put(const char& o) {out.put(o);}
         template<typename T> static constexpr void put(const T& o) {out<<o;}
+        static void put(const char* s, SizeT n) {out.write(s, n);}
       };
     };
     using ConsoleOut=StreamOut<decltype(std::cout),std::cout>;

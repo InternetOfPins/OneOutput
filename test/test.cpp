@@ -73,11 +73,21 @@ void test_custom_stream_out() {
   cout << "StreamOut to stringstream: ok" << endl;
 }
 
+void test_virtual_dispatch() {
+  IOutDef<ConsoleOut> vout;
+  IOut& iv = vout;
+  iv.put("virtual ");
+  iv.put(7);
+  cout << endl;
+  cout << "IOutDef virtual dispatch: ok" << endl;
+}
+
 void doTests() {
   test_outapi_defaults();
   test_console_out();
   test_stream_operator();
   test_custom_stream_out();
+  test_virtual_dispatch();
   cout << "all OneOutput tests passed" << endl;
 }
 
