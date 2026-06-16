@@ -8,7 +8,9 @@
 
 #include <hapi/hapi.h>
 
-#ifndef ARDUINO
+#ifdef ARDUINO
+  #include <Arduino.h>
+#else
   #include <iostream>
 #endif
 
@@ -106,7 +108,7 @@ namespace oneOutput {
           {out.print(o);}
       };
     };
-    using SerialOut=Out<decltype(std::Serial),std::Serial>;
+    using SerialOut=PrintOut<decltype(Serial),Serial>;
   #else
     template<typename Out, Out& out>
     struct StreamOut {

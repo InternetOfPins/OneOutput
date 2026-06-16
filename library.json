@@ -3,6 +3,9 @@
   "version": "0.0.5",
   "description": "HAPI output components",
   "keywords": "HAPI, components, output",
+  "build": {
+    "srcFilter": ["-<*>"]
+  },
   "repository":
   {
     "type": "git",
