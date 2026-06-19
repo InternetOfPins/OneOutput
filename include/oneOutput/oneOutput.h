@@ -109,6 +109,7 @@ namespace oneOutput {
       };
     };
     using SerialOut=PrintOut<decltype(Serial),Serial>;
+    using DeviceOut=SerialOut;
   #else
     template<typename Out, Out& out>
     struct StreamOut {
@@ -122,6 +123,7 @@ namespace oneOutput {
       };
     };
     using ConsoleOut=StreamOut<decltype(std::cout),std::cout>;
+    using DeviceOut=ConsoleOut;
   #endif
 
 };//namespace oneOutput
