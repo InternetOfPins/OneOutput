@@ -8,8 +8,11 @@
 
 #include <hapi/hapi.h>
 
+void etf() {}
+
 #ifdef ARDUINO
   #include <Arduino.h>
+  #undef min
 #else
   #include <iostream>
 #endif
@@ -92,13 +95,34 @@ namespace oneOutput {
     virtual void put(const char* const*& str) override {Base::put(str);}
   };
 
+  // Fan-out to multiple independent complete outputs.
+  // Each OO is a full OutDef<...>; all are embedded as base sub-objects.
+  // Query methods (getPos, free, org) delegate to the first output.
+  template<typename... OO>
+  struct Outputs : OO... {
+    using Types = hapi::Chain<OO...>;
+    using First = typename hapi::Chain<OO...>::Head;
+
+    template<typename T>
+    void put(T v)                    { (static_cast<OO&>(*this).put(v),    ...); }
+    void put(const char* s, SizeT n) { (static_cast<OO&>(*this).put(s,n),  ...); }
+    void nl()                        { (static_cast<OO&>(*this).nl(),       ...); }
+    void flush()                     { (static_cast<OO&>(*this).flush(),    ...); }
+    void resume()                    { (static_cast<OO&>(*this).resume(),   ...); }
+    void clear()                     { (static_cast<OO&>(*this).clear(),    ...); }
+    void setPos(const Pos& p)        { (static_cast<OO&>(*this).setPos(p),  ...); }
+    Pos  getPos() const { return static_cast<const First&>(*this).getPos(); }
+    Area free()   const { return static_cast<const First&>(*this).free();   }
+    Pos  org()    const { return static_cast<const First&>(*this).org();    }
+  };
+
   template<typename Out, Out& out>
   struct OutputDevice {
     using IsOutputDevice=std::true_type;
     static constexpr Out& device{out};
   };
 
-  #ifdef ARDUINO
+  #ifdef __AVR__
     template<typename Out, Out& out>
     struct PrintOut {
       template<typename O>
