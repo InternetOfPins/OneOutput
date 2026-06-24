@@ -69,6 +69,7 @@ namespace oneOutput {
   template<typename... OO>
   OutDef<OO...>& flush (OutDef<OO...>& s) {s.flush();return s;}
 
+  /// @brief abstract output interface for runtime-polymorphic dispatch (virtual put/nl/setPos)
   struct IOut {
     virtual void setPos(const Pos&)=0;
     virtual Pos getPos() const=0;
@@ -95,9 +96,7 @@ namespace oneOutput {
     virtual void put(const char* const*& str) override {Base::put(str);}
   };
 
-  // Fan-out to multiple independent complete outputs.
-  // Each OO is a full OutDef<...>; all are embedded as base sub-objects.
-  // Query methods (getPos, free, org) delegate to the first output.
+  /// @brief fan-out: broadcasts put/nl/flush to all outputs; query methods delegate to the first
   template<typename... OO>
   struct Outputs : OO... {
     using Types = hapi::Chain<OO...>;
@@ -116,6 +115,7 @@ namespace oneOutput {
     Pos  org()    const { return static_cast<const First&>(*this).org();    }
   };
 
+  /// @brief binds a static output device reference into the HAPI chain
   template<typename Out, Out& out>
   struct OutputDevice {
     using IsOutputDevice=std::true_type;
@@ -123,6 +123,7 @@ namespace oneOutput {
   };
 
   #ifdef __AVR__
+    /// @brief routes put/nl to an Arduino Print interface (Serial, LiquidCrystal, etc.)
     template<typename Out, Out& out>
     struct PrintOut {
       template<typename O>
@@ -135,6 +136,7 @@ namespace oneOutput {
     using SerialOut=PrintOut<decltype(Serial),Serial>;
     using DeviceOut=SerialOut;
   #else
+    /// @brief routes put/nl to a std::ostream reference (cout, cerr, file, stringstream)
     template<typename Out, Out& out>
     struct StreamOut {
       template<typename O>
