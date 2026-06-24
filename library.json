@@ -23,6 +23,7 @@
   "license": "MIT",
   "homepage": "https://github.com/InternetOfPins/OneOutput",
   "dependencies": {
+    "HAPI": "https://github.com/InternetOfPins/HAPI.git"
   },
   "frameworks": "*",
   "platforms": "*"

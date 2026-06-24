@@ -8,8 +8,6 @@
 
 #include <hapi/hapi.h>
 
-void etf() {}
-
 #ifdef ARDUINO
   #include <Arduino.h>
   #undef min
@@ -122,7 +120,7 @@ namespace oneOutput {
     static constexpr Out& device{out};
   };
 
-  #ifdef __AVR__
+  #ifdef ARDUINO
     /// @brief routes put/nl to an Arduino Print interface (Serial, LiquidCrystal, etc.)
     template<typename Out, Out& out>
     struct PrintOut {
