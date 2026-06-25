@@ -8,9 +8,11 @@
 
 #include <hapi/hapi.h>
 
-#ifdef ARDUINO
-  #include <Arduino.h>
-  #undef min
+// #if defined(ARDUINO)
+//   #include <Arduino.h>
+//   #undef min
+#if defined(__AVR__)
+  #include <stdlib.h>   // itoa/utoa/ltoa/ultoa
 #else
   #include <iostream>
 #endif
@@ -120,19 +122,34 @@ namespace oneOutput {
     static constexpr Out& device{out};
   };
 
-  #ifdef ARDUINO
-    /// @brief routes put/nl to an Arduino Print interface (Serial, LiquidCrystal, etc.)
-    template<typename Out, Out& out>
-    struct PrintOut {
+  // #if defined(ARDUINO)
+  //   /// @brief routes put/nl to an Arduino Print interface (Serial, LiquidCrystal, etc.)
+  //   template<typename Out, Out& out>
+  //   struct PrintOut {
+  //     template<typename O>
+  //     struct Part:O,OutputDevice<Out,out> {
+  //       static constexpr void nl() {out.println();}
+  //       template<typename T> static constexpr void put(const T& o)
+  //         {out.print(o);}
+  //     };
+  //   };
+  //   using SerialOut=PrintOut<decltype(Serial),Serial>;
+  //   using DeviceOut=SerialOut;
+  #if defined(__AVR__)
+    /// @brief routes put/nl to a bare-metal IOP UART component (all-static type parameter)
+    template<typename Uart>
+    struct UartOut {
       template<typename O>
-      struct Part:O,OutputDevice<Out,out> {
-        static constexpr void nl() {out.println();}
-        template<typename T> static constexpr void put(const T& o) 
-          {out.print(o);}
+      struct Part : O {
+        static void nl()                 { Uart::println(""); }
+        static void put(char c)          { Uart::write((uint8_t)c); }
+        static void put(const char* s)   { Uart::print(s); }
+        static void put(int n)           { char b[12]; itoa(n,  b, 10); Uart::print(b); }
+        static void put(unsigned int n)  { char b[12]; utoa(n,  b, 10); Uart::print(b); }
+        static void put(long n)          { char b[12]; ltoa(n,  b, 10); Uart::print(b); }
+        static void put(unsigned long n) { char b[12]; ultoa(n, b, 10); Uart::print(b); }
       };
     };
-    using SerialOut=PrintOut<decltype(Serial),Serial>;
-    using DeviceOut=SerialOut;
   #else
     /// @brief routes put/nl to a std::ostream reference (cout, cerr, file, stringstream)
     template<typename Out, Out& out>
