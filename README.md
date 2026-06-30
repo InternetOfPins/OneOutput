@@ -2,6 +2,8 @@
 
 HAPI output components — zero-overhead, composable output layers for embedded and desktop targets.
 
+**HAPI Compatibility:** Updated for new Check/Apply/ApplyPack API (2026-Q2)
+
 Part of the [InternetOfPins](https://github.com/InternetOfPins) project family.
 
 ## Overview
