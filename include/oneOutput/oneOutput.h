@@ -40,6 +40,9 @@ namespace oneOutput {
     static constexpr Area free() {return {1,1};}
     static constexpr Pos org() {return {0,0};}
     template<typename Cor> static void setColors(Cor,Cor) {}
+    // BT-record mirror hook; no-op default so an Out with no matching BtOut<Ble,Id>
+    // costs nothing (see oneData::BTRec, oneOutput::BtOut).
+    template<uint16_t Id,typename V> static constexpr void btWrite(const V&) {}
   };
 
   template<typename API,typename... OO> struct OutImpl;
@@ -110,6 +113,8 @@ namespace oneOutput {
     void resume()                    { (static_cast<OO&>(*this).resume(),   ...); }
     void clear()                     { (static_cast<OO&>(*this).clear(),    ...); }
     void setPos(const Pos& p)        { (static_cast<OO&>(*this).setPos(p),  ...); }
+    template<uint16_t Id,typename V>
+    void btWrite(const V& v)         { (static_cast<OO&>(*this).template btWrite<Id>(v), ...); }
     Pos  getPos() const { return static_cast<const First&>(*this).getPos(); }
     Area free()   const { return static_cast<const First&>(*this).free();   }
     Pos  org()    const { return static_cast<const First&>(*this).org();    }
