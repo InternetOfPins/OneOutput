@@ -90,10 +90,6 @@ using Pos  = XY<SizeT>;   // cursor position
 using Area = XY<SizeT>;   // width × height region
 ```
 
-## Dependencies
-
-- [HAPI](https://github.com/InternetOfPins/HAPI) — chain topology and query machinery
-
 ## License
 
 MIT — see [LICENSE](LICENSE).
