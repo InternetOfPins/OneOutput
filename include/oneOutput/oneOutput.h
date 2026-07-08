@@ -13,6 +13,16 @@
 //   #undef min
 #if defined(__AVR__)
   #include <stdlib.h>   // itoa/utoa/ltoa/ultoa
+#elif defined(ARDUINO)
+  // No iostream on non-AVR Arduino-framework targets either (ESP32, STM32,
+  // ...): embedded output goes through hardware Serial (oneMenu::SerialOut),
+  // never ConsoleOut/std::cout, so this only exists to avoid pulling in
+  // libstdc++'s iostream/locale static-init machinery for nothing — merely
+  // *including* <iostream> costs real flash/RAM whether or not it's used
+  // (measured on a real ESP32 Blink build: this fix combined with OneMenu's
+  // matching one dropped 515217B/28712B to 274529B/21656B — see
+  // OneMenu/.RnD/mem.md for the individual root-cause breakdown).
+  #include <stdlib.h>
 #else
   #include <iostream>
 #endif
@@ -155,6 +165,12 @@ namespace oneOutput {
         static void put(unsigned long n) { char b[12]; ultoa(n, b, 10); Uart::print(b); }
       };
     };
+  #elif defined(ARDUINO)
+    // ConsoleOut/StreamOut/DeviceOut intentionally unavailable here — see the
+    // include guard above. Nothing currently references them on a non-AVR
+    // Arduino-framework target (embedded output goes through
+    // oneMenu::SerialOut instead); if a real use turns up, it can get its own
+    // Uart-shaped component like UartOut above, not std::cout.
   #else
     /// @brief routes put/nl to a std::ostream reference (cout, cerr, file, stringstream)
     template<typename Out, Out& out>
