@@ -8,9 +8,6 @@
 
 #include <hapi/hapi.h>
 
-// #if defined(ARDUINO)
-//   #include <Arduino.h>
-//   #undef min
 #if defined(__AVR__)
   #include <stdlib.h>   // itoa/utoa/ltoa/ultoa
 #elif defined(ARDUINO)
@@ -137,19 +134,6 @@ namespace oneOutput {
     static constexpr Out& device{out};
   };
 
-  // #if defined(ARDUINO)
-  //   /// @brief routes put/nl to an Arduino Print interface (Serial, LiquidCrystal, etc.)
-  //   template<typename Out, Out& out>
-  //   struct PrintOut {
-  //     template<typename O>
-  //     struct Part:O,OutputDevice<Out,out> {
-  //       static constexpr void nl() {out.println();}
-  //       template<typename T> static constexpr void put(const T& o)
-  //         {out.print(o);}
-  //     };
-  //   };
-  //   using SerialOut=PrintOut<decltype(Serial),Serial>;
-  //   using DeviceOut=SerialOut;
   #if defined(__AVR__)
     /// @brief routes put/nl to a bare-metal IOP UART component (all-static type parameter)
     template<typename Uart>
