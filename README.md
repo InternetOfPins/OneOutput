@@ -1,5 +1,7 @@
 # OneOutput
 
+<img src="logo.png" alt="OneOutput logo" width="64" height="64">
+
 HAPI output components — zero-overhead, composable output layers for embedded and desktop targets.
 
 **HAPI Compatibility:** Updated for new Check/Apply/ApplyPack API (2026-Q2)
