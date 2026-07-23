@@ -1,6 +1,4 @@
-# OneOutput
-
-<img src="logo.png" alt="OneOutput logo" width="64" height="64">
+# <img src="logo.png" alt="OneOutput logo" width="32" height="32"> OneOutput
 
 HAPI output components — zero-overhead, composable output layers for embedded and desktop targets.
 
