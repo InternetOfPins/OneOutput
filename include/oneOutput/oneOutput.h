@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <stdint.h>  // uint16_t (btWrite<Id>) -- used unconditionally below,
+                      // not guaranteed transitively via <iostream> et al.
 #include <hapi/hapi.h>
 
 #if defined(__AVR__)
