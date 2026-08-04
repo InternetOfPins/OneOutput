@@ -97,6 +97,14 @@ namespace oneOutput {
   template<typename... OO>
   struct IOutDef:IOut,OutImpl<OutAPI<CRTP<IOutDef<OO...>>>,OO...>{
     using Base=OutImpl<OutAPI<CRTP<IOutDef<OO...>>>,OO...>;
+    // Deliberately virtual (runtime-polymorphic dispatch, via the IOut base
+    // above) -- unlike OutDef<>, this is NOT an HLS synthesis target: no HLS
+    // backend can synthesize a real vtable call (confirmed: Bambu segfaults
+    // on it, see OneOutput/.RnD/hls/FINDINGS.md). No static_assert here --
+    // std::is_polymorphic_v<IOutDef> on the injected class name hits
+    // "incomplete type" this early in the class body (vtable/layout isn't
+    // knowable until the definition closes), and the property can't
+    // silently regress anyway: it's baked into the IOut base right above.
     virtual Pos getPos() const override {return Base::getPos();}
     virtual void setPos(const Pos& p) override {Base::setPos(p);}
     virtual void put(const int n) override {Base::put(n);}
