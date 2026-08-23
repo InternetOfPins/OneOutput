@@ -18,9 +18,9 @@
   // never ConsoleOut/std::cout, so this only exists to avoid pulling in
   // libstdc++'s iostream/locale static-init machinery for nothing — merely
   // *including* <iostream> costs real flash/RAM whether or not it's used
-  // (measured on a real ESP32 Blink build: this fix combined with OneMenu's
-  // matching one dropped 515217B/28712B to 274529B/21656B — see
-  // OneMenu/.RnD/mem.md for the individual root-cause breakdown).
+  // (measured on a real ESP32 Blink build: avoiding it here, combined with
+  // OneMenu's matching guard, saves roughly 240KB flash / 7KB RAM — see
+  // OneMenu/.RnD/mem.md for the breakdown).
   #include <stdlib.h>
 #else
   #include <iostream>
@@ -99,8 +99,8 @@ namespace oneOutput {
     using Base=OutImpl<OutAPI<CRTP<IOutDef<OO...>>>,OO...>;
     // Deliberately virtual (runtime-polymorphic dispatch, via the IOut base
     // above) -- unlike OutDef<>, this is NOT an HLS synthesis target: no HLS
-    // backend can synthesize a real vtable call (confirmed: Bambu segfaults
-    // on it, see OneOutput/.RnD/hls/FINDINGS.md). No static_assert here --
+    // backend can synthesize a real vtable call -- Bambu segfaults on it
+    // (see OneOutput/.RnD/hls/FINDINGS.md). No static_assert here --
     // std::is_polymorphic_v<IOutDef> on the injected class name hits
     // "incomplete type" this early in the class body (vtable/layout isn't
     // knowable until the definition closes), and the property can't
