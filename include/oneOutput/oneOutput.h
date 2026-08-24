@@ -29,6 +29,7 @@
 namespace oneOutput {
   using hapi::APIOf;
   using hapi::CRTP;
+  using hapi::SizeT;
 
   template<typename T> struct XY {T x;T y;};
 
