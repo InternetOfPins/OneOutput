@@ -45,10 +45,10 @@ namespace oneOutput {
     static constexpr void put(const char*, SizeT) {}
     template<typename T> static constexpr void flush() {}
     static constexpr void resume() {}
-    static constexpr Pos getPos() {return {0,0};}
+    [[nodiscard]] static constexpr Pos getPos() {return {0,0};}
     static constexpr void setPos(const Pos&) {}
-    static constexpr Area free() {return {1,1};}
-    static constexpr Pos org() {return {0,0};}
+    [[nodiscard]] static constexpr Area free() {return {1,1};}
+    [[nodiscard]] static constexpr Pos org() {return {0,0};}
     template<typename Cor> static void setColors(Cor,Cor) {}
     // BT-record mirror hook; no-op default so an Out with no matching BtOut<Ble,Id>
     // costs nothing (see oneData::BTRec, oneOutput::BtOut).
@@ -85,7 +85,7 @@ namespace oneOutput {
   /// @brief abstract output interface for runtime-polymorphic dispatch (virtual put/nl/setPos)
   struct IOut {
     virtual void setPos(const Pos&)=0;
-    virtual Pos getPos() const=0;
+    [[nodiscard]] virtual Pos getPos() const=0;
     virtual void put(const int)=0;
     virtual void put(const double)=0;
     virtual void put(const char)=0;
@@ -106,7 +106,7 @@ namespace oneOutput {
     // "incomplete type" this early in the class body (vtable/layout isn't
     // knowable until the definition closes), and the property can't
     // silently regress anyway: it's baked into the IOut base right above.
-    virtual Pos getPos() const override {return Base::getPos();}
+    [[nodiscard]] virtual Pos getPos() const override {return Base::getPos();}
     virtual void setPos(const Pos& p) override {Base::setPos(p);}
     virtual void put(const int n) override {Base::put(n);}
     virtual void put(const double n) override {Base::put(n);}
@@ -133,9 +133,9 @@ namespace oneOutput {
     void setPos(const Pos& p)        { (static_cast<OO&>(*this).setPos(p),  ...); }
     template<uint16_t Id,typename V>
     void btWrite(const V& v)         { (static_cast<OO&>(*this).template btWrite<Id>(v), ...); }
-    Pos  getPos() const { return static_cast<const First&>(*this).getPos(); }
-    Area free()   const { return static_cast<const First&>(*this).free();   }
-    Pos  org()    const { return static_cast<const First&>(*this).org();    }
+    [[nodiscard]] Pos  getPos() const { return static_cast<const First&>(*this).getPos(); }
+    [[nodiscard]] Area free()   const { return static_cast<const First&>(*this).free();   }
+    [[nodiscard]] Pos  org()    const { return static_cast<const First&>(*this).org();    }
   };
 
   /// @brief binds a static output device reference into the HAPI chain
